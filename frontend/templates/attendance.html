@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block title %}Attendance{% endblock %}
+{% block content %}
+<section class="panel">
+  <h2>Live Attendance</h2>
+  {% if class_info %}
+  <p>
+    Class: <strong>{{ class_info.class_name }}</strong> |
+    Start: <strong>{{ class_info.start_time }}</strong> |
+    Close: <strong>{{ class_info.close_time }}</strong> |
+    Present <= {{ class_info.present_until_min }} min,
+    Late <= {{ class_info.late_until_min }} min,
+    then Absent
+  </p>
+  {% else %}
+  <p>Select class scope from admin pages first.</p>
+  {% endif %}
+</section>
+
+<section class="camera-grid">
+  <div class="panel">
+    <h3>Camera</h3>
+    <img id="video-feed" class="video" src="{{ url_for('video_feed') }}" alt="video stream">
+  </div>
+
+  <div class="panel">
+    <h3>Last Recognized</h3>
+    <div class="kv">
+      <div>Name</div><div id="l-name">-</div>
+      <div>Student ID</div><div id="l-id">-</div>
+      <div>Check-In Time</div><div id="l-time">-</div>
+      <div>Status</div><div id="l-status">-</div>
+    </div>
+  </div>
+</section>
+
+<section class="panel">
+  <h3>Today Records</h3>
+  <div class="stats-inline">
+    <span>Total: <strong id="s-total">0</strong></span>
+    <span>Present: <strong id="s-present">0</strong></span>
+    <span>Late: <strong id="s-late">0</strong></span>
+    <span>Absent: <strong id="s-absent">0</strong></span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Student ID</th>
+          <th>Name</th>
+          <th>Class</th>
+          <th>Date</th>
+          <th>Check-In Time</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="today-body">
+        <tr><td colspan="7">No records yet.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% endblock %}

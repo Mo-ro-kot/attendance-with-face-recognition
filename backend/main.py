@@ -7,6 +7,8 @@ import os
 
 # Import routes
 from routes import enrollment, recognition, attendance, users
+from database import get_db
+from face_recognition.matcher import init_embedding_cache
 
 # Startup event
 @asynccontextmanager
@@ -14,6 +16,14 @@ async def lifespan(app: FastAPI):
     # Startup
     print("[INFO] Application starting...")
     print("[INFO] InsightFace will load on first request...")
+    
+    # Initialize embedding cache for fast recognition
+    try:
+        db = get_db()
+        init_embedding_cache(db)
+    except Exception as e:
+        print(f"[WARNING] Failed to initialize embedding cache: {e}")
+    
     yield
     # Shutdown
     print("[INFO] Application shutting down...")

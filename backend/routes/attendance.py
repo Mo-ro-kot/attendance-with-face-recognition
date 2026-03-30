@@ -1,37 +1,42 @@
 from fastapi import APIRouter, Depends, Query
 from datetime import datetime, date, timedelta
 from typing import List
+from pydantic import BaseModel
 
 from database import get_db
 from schemas import AttendanceLogResponse
 
 router = APIRouter(prefix="/api", tags=["attendance"])
 
+# Request body schema
+class AttendanceRequest(BaseModel):
+    user_id: int
+    confidence: float
+    image_path: str = None
+
 @router.post("/attendance")
 async def log_attendance(
-    user_id: int,
-    confidence: float,
-    image_path: str = None,
+    request: AttendanceRequest,
     db = Depends(get_db)
 ):
     """Log attendance for recognized user."""
     
     # Check user exists
-    user_response = db.table("users").select("id").eq("id", user_id).execute()
+    user_response = db.table("users").select("id").eq("id", request.user_id).execute()
     if not user_response.data:
         return {"error": "User not found"}
     
     # Create attendance log
     log_data = {
-        "user_id": user_id,
-        "confidence": confidence,
-        "image_path": image_path,
+        "user_id": request.user_id,
+        "confidence": request.confidence,
+        "image_path": request.image_path,
         "detected_time": datetime.utcnow().isoformat()
     }
     
     db.table("attendance_logs").insert(log_data).execute()
     
-    return {"status": "logged", "user_id": user_id}
+    return {"status": "logged", "user_id": request.user_id}
 
 @router.get("/attendance", response_model=List[AttendanceLogResponse])
 async def get_attendance(

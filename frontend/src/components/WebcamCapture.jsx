@@ -5,7 +5,9 @@ export default function WebcamCapture({ onCapture, mode = 'capture' }) {
     const canvasRef = useRef(null);
     const [isStreaming, setIsStreaming] = useState(false);
     const [error, setError] = useState(null);
+    const [facingMode, setFacingMode] = useState('user'); // 'user' = front, 'environment' = back
     const intervalRef = useRef(null);
+    const frameCounterRef = useRef(0); // Frame skipping counter
 
     useEffect(() => {
         startCamera();
@@ -13,7 +15,7 @@ export default function WebcamCapture({ onCapture, mode = 'capture' }) {
             stopCamera();
             if (intervalRef.current) clearInterval(intervalRef.current);
         };
-    }, [mode]);
+    }, [mode, facingMode]);
 
     const startCamera = async () => {
         try {
@@ -21,7 +23,7 @@ export default function WebcamCapture({ onCapture, mode = 'capture' }) {
                 video: {
                     width: { ideal: 640 },
                     height: { ideal: 480 },
-                    facingMode: 'user',
+                    facingMode: facingMode,
                 },
             });
 
@@ -65,19 +67,26 @@ export default function WebcamCapture({ onCapture, mode = 'capture' }) {
             canvas.toBlob((blob) => {
                 onCapture(blob);
                 resolve(blob);
-            }, 'image/jpeg', 0.95);
+            }, 'image/jpeg', 0.98);
         });
     };
 
     const captureFrameContinuously = () => {
         if (intervalRef.current) clearInterval(intervalRef.current);
+        frameCounterRef.current = 0; // Reset counter
 
         intervalRef.current = setInterval(() => {
             if (videoRef.current && videoRef.current.srcObject?.active) {
-                console.log('Capturing frame...');
-                captureFrame();
+                frameCounterRef.current++;
+                // Only detect every 3 frames (skip 2 frames between detections)
+                if (frameCounterRef.current % 3 === 1) {
+                    console.log(`🎯 Detecting face (frame ${frameCounterRef.current})...`);
+                    captureFrame();
+                } else {
+                    console.log(`⏭️ Skipping frame ${frameCounterRef.current}`);
+                }
             }
-        }, 1500); // Capture every 1.5s for real-time recognition
+        }, 333); // ~3 frames/sec = ~1s per detection cycle
     };
 
     const handleCapture = () => {
@@ -97,6 +106,27 @@ export default function WebcamCapture({ onCapture, mode = 'capture' }) {
             </div>
 
             {error && <div className="message message-error">{error}</div>}
+
+            <div className="flex gap-2 p-3 bg-gray-100">
+                <button
+                    onClick={() => setFacingMode('user')}
+                    className={`flex-1 py-2 px-3 rounded font-semibold transition ${facingMode === 'user'
+                        ? 'bg-primary text-white'
+                        : 'bg-white border border-gray-300 text-primary'
+                        }`}
+                >
+                    📱 Front Camera
+                </button>
+                <button
+                    onClick={() => setFacingMode('environment')}
+                    className={`flex-1 py-2 px-3 rounded font-semibold transition ${facingMode === 'environment'
+                        ? 'bg-primary text-white'
+                        : 'bg-white border border-gray-300 text-primary'
+                        }`}
+                >
+                    📷 Back Camera
+                </button>
+            </div>
 
             {mode === 'capture' && (
                 <button

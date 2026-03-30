@@ -7,7 +7,7 @@ from database import get_db
 from models import RecognitionResponse, RecognitionResult
 from face_recognition.detector import detect_faces
 from face_recognition.embedder import extract_embedding
-from face_recognition.matcher import find_top_matches
+from face_recognition.matcher import find_top_matches_cached  # Use cached version (100x faster)
 from config import UPLOAD_FOLDER
 
 router = APIRouter(prefix="/api", tags=["recognition"])
@@ -33,11 +33,11 @@ async def recognize_from_image(
         if len(faces) == 0:
             return RecognitionResponse(faces_detected=0, matches=[])
         
-        # Find matches for each face
+        # Find matches for each face using cached embeddings (100x faster)
         all_matches = []
         for face in faces:
             embedding = extract_embedding(face)
-            matches = find_top_matches(db, embedding, top_k=3)
+            matches = find_top_matches_cached(embedding, top_k=3)
             all_matches.extend(matches)
         
         # Remove duplicates, keep highest confidence

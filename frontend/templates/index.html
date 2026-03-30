@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Student Attendance Monitoring System</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+</head>
+<body>
+
+<!-- ── Header ── -->
+<header>
+  <div class="header-inner">
+    <div class="logo">
+      <span class="logo-icon">🎓</span>
+      <div>
+        <h1>Attendance Monitor</h1>
+        <p>Student Face Recognition System</p>
+      </div>
+    </div>
+    <div class="header-time">
+      <div id="clock">--:--:--</div>
+      <div id="date-display"></div>
+    </div>
+  </div>
+</header>
+
+<!-- ── Main ── -->
+<main>
+
+  <!-- Stats row -->
+  <section class="stats-row">
+    <div class="stat-card total">
+      <span class="stat-icon">👥</span>
+      <div>
+        <div class="stat-value" id="stat-total">{{ total }}</div>
+        <div class="stat-label">Total Students</div>
+      </div>
+    </div>
+    <div class="stat-card present">
+      <span class="stat-icon">✅</span>
+      <div>
+        <div class="stat-value" id="stat-present">{{ present }}</div>
+        <div class="stat-label">Present</div>
+      </div>
+    </div>
+    <div class="stat-card late">
+      <span class="stat-icon">⏰</span>
+      <div>
+        <div class="stat-value" id="stat-late">{{ late }}</div>
+        <div class="stat-label">Late</div>
+      </div>
+    </div>
+    <div class="stat-card absent">
+      <span class="stat-icon">❌</span>
+      <div>
+        <div class="stat-value" id="stat-absent">{{ absent }}</div>
+        <div class="stat-label">Absent</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Camera + Info -->
+  <section class="content-row">
+
+    <!-- Live feed -->
+    <div class="camera-card">
+      <div class="card-header">
+        <span>📷 Live Camera Feed</span>
+        <span class="badge live">● LIVE</span>
+      </div>
+      <div class="camera-wrapper">
+        <img id="video-feed" src="" alt="Camera feed"/>
+        <video id="raw-video" autoplay playsinline style="display:none"></video>
+        <canvas id="capture-canvas" style="display:none"></canvas>
+      </div>
+    </div>
+
+    <!-- Recognition panel -->
+    <div class="info-column">
+
+      <!-- Last recognized -->
+      <div class="recognition-card" id="recognition-card">
+        <div class="card-header">🔍 Last Recognized</div>
+        <div class="rec-body">
+          <div class="rec-avatar" id="rec-avatar">?</div>
+          <div class="rec-details">
+            <div class="rec-name"  id="rec-name">Scanning…</div>
+            <div class="rec-id"    id="rec-id">Student ID: —</div>
+            <div class="rec-time"  id="rec-time">Time: —</div>
+            <div class="rec-badge" id="rec-badge">—</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="controls-card">
+        <div class="card-header">⚙️ Controls</div>
+        <button class="btn btn-reload" onclick="reloadFaces()">🔄 Reload Student Faces</button>
+        <button class="btn btn-excel"  onclick="openExcel()">📊 Open Excel Folder</button>
+        <p class="hint">Excel attendance files are saved in the <code>attendance/</code> folder.</p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Student status table -->
+  <section class="table-section">
+    <div class="card-header">
+      📋 Student Status Today
+      <span id="record-count" class="badge">0 students</span>
+    </div>
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Student ID</th>
+            <th>Name</th>
+            <th>Check-In Time</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="attendance-body">
+          <tr class="empty-row"><td colspan="5">No students found.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <p>Student Attendance Monitoring System &nbsp;|&nbsp; Face Recognition Technology &nbsp;|&nbsp;
+  Class schedule: <strong id="schedule-label">{{ schedule_text }}</strong></p>
+</footer>
+
+<script src="{{ url_for('static', filename='js/realtime.js') }}"></script>
+</body>
+</html>
