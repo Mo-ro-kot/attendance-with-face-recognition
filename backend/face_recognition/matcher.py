@@ -1,0 +1,125 @@
+import numpy as np
+import json
+from config import SIMILARITY_THRESHOLD
+
+def cosine_similarity(embedding1, embedding2):
+    """
+    Calculate cosine similarity between two embeddings.
+    Works with normalized embeddings (like ArcFace).
+    Handles both list/array and JSON string representations.
+    """
+    # Convert JSON strings to arrays if needed
+    if isinstance(embedding1, str):
+        embedding1 = json.loads(embedding1)
+    if isinstance(embedding2, str):
+        embedding2 = json.loads(embedding2)
+    
+    embedding1 = np.array(embedding1, dtype=np.float32)
+    embedding2 = np.array(embedding2, dtype=np.float32)
+    
+    # Normalize
+    embedding1 = embedding1 / np.linalg.norm(embedding1)
+    embedding2 = embedding2 / np.linalg.norm(embedding2)
+    
+    # Cosine similarity = dot product of normalized vectors
+    return float(np.dot(embedding1, embedding2))
+
+def find_matching_user(db, embedding):
+    """
+    Find user with matching face embedding in database.
+    
+    Args:
+        db: Supabase client
+        embedding: 512-dim embedding array
+    
+    Returns:
+        dict with user_id, user_name, confidence or None if no match
+    """
+    # Fetch all face embeddings
+    response = db.table("face_embeddings").select("id, user_id, embedding").execute()
+    
+    if not response.data:
+        return None
+    
+    best_match = None
+    best_similarity = SIMILARITY_THRESHOLD - 0.01  # Initialize below threshold
+    
+    # Calculate similarity with all embeddings
+    for row in response.data:
+        stored_embedding = row["embedding"]
+        similarity = cosine_similarity(embedding, stored_embedding)
+        
+        if similarity > best_similarity:
+            best_similarity = similarity
+            best_match = row
+    
+    if best_match is None:
+        return None
+    
+    # Get user info
+    user_response = db.table("users").select("name").eq("id", best_match["user_id"]).execute()
+    
+    if not user_response.data:
+        return None
+    
+    user_name = user_response.data[0]["name"]
+    
+    return {
+        'user_id': best_match['user_id'],
+        'user_name': user_name,
+        'confidence': float(best_similarity)
+    }
+
+def find_top_matches(db, embedding, top_k=5):
+    """
+    Find top K matching users.
+    
+    Args:
+        db: Supabase client
+        embedding: 512-dim embedding
+        top_k: Return top K matches
+    
+    Returns:
+        List of dicts with user_id, user_name, confidence
+    """
+    # Fetch all face embeddings
+    response = db.table("face_embeddings").select("id, user_id, embedding").execute()
+    
+    if not response.data:
+        return []
+    
+    matches = []
+    
+    # Calculate similarity with all embeddings
+    for row in response.data:
+        stored_embedding = row["embedding"]
+        similarity = cosine_similarity(embedding, stored_embedding)
+        
+        if similarity >= SIMILARITY_THRESHOLD:
+            matches.append({
+                'user_id': row['user_id'],
+                'similarity': similarity,
+                'embedding_id': row['id']
+            })
+    
+    # Sort by similarity descending
+    matches.sort(key=lambda x: x['similarity'], reverse=True)
+    
+    # Keep only top K
+    matches = matches[:top_k]
+    
+    # Get user names
+    result = []
+    for match in matches:
+        user_response = db.table("users").select("name").eq("id", match['user_id']).execute()
+        
+        if user_response.data:
+            user_name = user_response.data[0]["name"]
+            result.append({
+                'user_id': match['user_id'],
+                'user_name': user_name,
+                'confidence': float(match['similarity'])
+            })
+    
+    return result
+

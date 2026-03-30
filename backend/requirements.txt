@@ -1,0 +1,11 @@
+fastapi
+uvicorn
+supabase
+python-dotenv
+insightface
+opencv-python
+numpy
+pillow
+pydantic
+aiofiles
+python-multipart

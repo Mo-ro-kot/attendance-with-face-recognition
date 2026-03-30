@@ -1,0 +1,188 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #2c3e50;
+  --color-secondary: #3498db;
+  --color-success: #27ae60;
+  --color-danger: #e74c3c;
+  --color-warning: #f39c12;
+}
+
+@layer components {
+  .btn {
+    @apply px-6 py-3 rounded-lg font-medium transition-all duration-300 cursor-pointer inline-block text-center;
+  }
+
+  .btn-primary {
+    @apply text-white hover:bg-blue-700;
+    background-color: var(--color-secondary);
+  }
+
+  .btn-secondary {
+    @apply bg-gray-200 border-2 border-gray-400 hover:bg-gray-300;
+    color: var(--color-primary);
+  }
+
+  .btn-success {
+    @apply text-white hover:bg-green-700;
+    background-color: var(--color-success);
+  }
+
+  .btn-danger {
+    @apply text-white hover:bg-red-700;
+    background-color: var(--color-danger);
+  }
+
+  .btn-large {
+    @apply px-8 py-4 text-lg;
+  }
+
+  .form-group {
+    @apply flex flex-col mb-6;
+  }
+
+  .form-label {
+    @apply font-semibold mb-2;
+    color: var(--color-primary);
+  }
+
+  .form-input {
+    @apply px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-300;
+  }
+
+  .form-input:focus {
+    border-color: var(--color-secondary);
+  }
+
+  .message {
+    @apply p-4 rounded-lg mb-4 font-medium;
+  }
+
+  .message-success {
+    @apply bg-green-100 text-green-800 border border-green-300;
+  }
+
+  .message-error {
+    @apply bg-red-100 text-red-800 border border-red-300;
+  }
+
+  .message-warning {
+    @apply bg-yellow-100 text-yellow-800 border border-yellow-300;
+  }
+
+  .badge {
+    @apply px-4 py-2 rounded-full text-white font-semibold text-sm;
+  }
+
+  .badge-blue {
+    background-color: var(--color-secondary);
+  }
+
+  .badge-green {
+    background-color: var(--color-success);
+  }
+
+  .badge-red {
+    background-color: var(--color-danger);
+  }
+
+  .card {
+    @apply bg-white rounded-lg p-6 shadow-md hover:shadow-lg transition-shadow;
+  }
+
+  .page-title {
+    @apply text-3xl md:text-4xl font-bold mb-2;
+    color: var(--color-primary);
+  }
+
+  .page-subtitle {
+    @apply text-lg text-gray-600 mb-8;
+  }
+
+  .table-cell {
+    @apply px-4 py-3 border-b border-gray-200;
+  }
+
+  .action-btn {
+    @apply px-3 py-2 rounded font-medium text-sm transition-all;
+  }
+
+  .edit-btn {
+    @apply text-white hover:bg-blue-700;
+    background-color: var(--color-secondary);
+  }
+
+  .delete-btn {
+    @apply text-white hover:bg-red-700;
+    background-color: var(--color-danger);
+  }
+
+  .save-btn {
+    @apply text-white hover:bg-green-700;
+    background-color: var(--color-success);
+  }
+
+  .cancel-btn {
+    @apply bg-gray-500 text-white hover:bg-gray-600;
+  }
+}
+
+body {
+  margin: 0;
+}
+
+#root {
+  width: 1126px;
+  max-width: 100%;
+  margin: 0 auto;
+  text-align: center;
+  border-inline: 1px solid var(--border);
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+
+h1,
+h2 {
+  font-family: var(--heading);
+  font-weight: 500;
+  color: var(--text-h);
+}
+
+h1 {
+  font-size: 56px;
+  letter-spacing: -1.68px;
+  margin: 32px 0;
+  @media (max-width: 1024px) {
+    font-size: 36px;
+    margin: 20px 0;
+  }
+}
+h2 {
+  font-size: 24px;
+  line-height: 118%;
+  letter-spacing: -0.24px;
+  margin: 0 0 8px;
+  @media (max-width: 1024px) {
+    font-size: 20px;
+  }
+}
+p {
+  margin: 0;
+}
+
+code,
+.counter {
+  font-family: var(--mono);
+  display: inline-flex;
+  border-radius: 4px;
+  color: var(--text-h);
+}
+
+code {
+  font-size: 15px;
+  line-height: 135%;
+  padding: 4px 8px;
+  background: var(--code-bg);
+}

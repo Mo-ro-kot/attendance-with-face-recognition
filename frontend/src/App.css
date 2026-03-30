@@ -1,0 +1,67 @@
+/* Custom Styles - Tailwind handles most styling */
+
+/* Video wrapper aspect ratio */
+.video-wrapper {
+  position: relative;
+  width: 100%;
+  padding-bottom: 75%;
+  background: #000;
+}
+
+.video-feed {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hidden-canvas {
+  display: none;
+}
+
+/* Divider */
+.divider {
+  text-align: center;
+  position: relative;
+  margin: 1.5rem 0;
+  font-weight: 500;
+  color: #7f8c8d;
+}
+
+.divider::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: #bdc3c7;
+}
+
+.divider {
+  background: white;
+  position: relative;
+  padding: 0 1rem;
+  width: fit-content;
+  display: inline-block;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+/* Fade-in animation */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.page {
+  animation: fadeIn 0.3s ease-in;
+}
