@@ -3,9 +3,11 @@ uvicorn
 supabase
 python-dotenv
 insightface
+onnxruntime
 opencv-python
 numpy
 pillow
 pydantic
 aiofiles
 python-multipart
+openpyxl

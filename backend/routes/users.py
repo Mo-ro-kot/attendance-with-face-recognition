@@ -7,47 +7,71 @@ from schemas import UserResponse, UserCreate
 
 router = APIRouter(prefix="/api", tags=["users"])
 
+def parse_datetime(dt_string):
+    """Parse datetime string from Supabase, handling microseconds."""
+    if not dt_string:
+        return None
+    if isinstance(dt_string, datetime):
+        return dt_string
+    try:
+        # Try parsing with full datetime string
+        return datetime.fromisoformat(dt_string.replace('Z', '+00:00'))
+    except:
+        try:
+            # Try stripping microseconds if they cause issues
+            return datetime.fromisoformat(dt_string.split('.')[0])
+        except:
+            return None
+
 @router.get("/users", response_model=List[UserResponse])
 async def list_users(db = Depends(get_db)):
     """Get all enrolled users."""
-    response = db.table("users").select("*").execute()
-    
-    if not response.data:
-        return []
-    
-    users = []
-    for user in response.data:
-        users.append(
-            UserResponse(
-                id=user['id'],
-                name=user['name'],
-                email=user['email'],
-                phone=user['phone'],
-                enrollment_date=datetime.fromisoformat(user['enrollment_date']),
-                created_at=datetime.fromisoformat(user['created_at'])
+    try:
+        response = db.table("users").select("*").execute()
+        
+        if not response.data:
+            return []
+        
+        users = []
+        for user in response.data:
+            users.append(
+                UserResponse(
+                    id=user['id'],
+                    name=user['name'],
+                    email=user.get('email'),
+                    phone=user.get('phone'),
+                    enrollment_date=parse_datetime(user['enrollment_date']),
+                    created_at=parse_datetime(user['created_at'])
+                )
             )
-        )
-    
-    return users
+        
+        return users
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error fetching users: {str(e)}")
 
 @router.get("/users/{user_id}", response_model=UserResponse)
 async def get_user(user_id: int, db = Depends(get_db)):
     """Get specific user by ID."""
-    response = db.table("users").select("*").eq("id", user_id).execute()
-    
-    if not response.data:
-        raise HTTPException(status_code=404, detail="User not found")
-    
-    user = response.data[0]
-    
-    return UserResponse(
-        id=user['id'],
-        name=user['name'],
-        email=user['email'],
-        phone=user['phone'],
-        enrollment_date=datetime.fromisoformat(user['enrollment_date']),
-        created_at=datetime.fromisoformat(user['created_at'])
-    )
+    try:
+        response = db.table("users").select("*").eq("id", user_id).execute()
+        
+        if not response.data:
+            raise HTTPException(status_code=404, detail="User not found")
+        
+        user = response.data[0]
+        
+        return UserResponse(
+            id=user['id'],
+            name=user['name'],
+            email=user.get('email'),
+            phone=user.get('phone'),
+            enrollment_date=parse_datetime(user['enrollment_date']),
+            created_at=parse_datetime(user['created_at'])
+        )
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error fetching user: {str(e)}")
 
 @router.put("/users/{user_id}", response_model=UserResponse)
 async def update_user(
@@ -81,10 +105,10 @@ async def update_user(
     return UserResponse(
         id=user['id'],
         name=user['name'],
-        email=user['email'],
-        phone=user['phone'],
-        enrollment_date=datetime.fromisoformat(user['enrollment_date']),
-        created_at=datetime.fromisoformat(user['created_at'])
+        email=user.get('email'),
+        phone=user.get('phone'),
+        enrollment_date=parse_datetime(user['enrollment_date']),
+        created_at=parse_datetime(user['created_at'])
     )
 
 @router.delete("/users/{user_id}")

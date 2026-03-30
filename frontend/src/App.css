@@ -1,4 +1,4 @@
-/* Custom Styles - Tailwind handles most styling */
+/* Custom Styles - Flask template inspired */
 
 /* Video wrapper aspect ratio */
 .video-wrapper {
@@ -28,21 +28,7 @@
   margin: 1.5rem 0;
   font-weight: 500;
   color: #7f8c8d;
-}
-
-.divider::before {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: 0;
-  right: 0;
-  height: 1px;
-  background: #bdc3c7;
-}
-
-.divider {
   background: white;
-  position: relative;
   padding: 0 1rem;
   width: fit-content;
   display: inline-block;
@@ -50,18 +36,13 @@
   transform: translateX(-50%);
 }
 
-/* Fade-in animation */
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.page {
-  animation: fadeIn 0.3s ease-in;
+.divider::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: -9999px;
+  right: -9999px;
+  height: 1px;
+  background: #bdc3c7;
+  z-index: -1;
 }

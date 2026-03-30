@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, Query
 from datetime import datetime, date, timedelta
-from typing import List
+from typing import List, Optional
 from pydantic import BaseModel
 
 from database import get_db
@@ -8,11 +8,25 @@ from schemas import AttendanceLogResponse
 
 router = APIRouter(prefix="/api", tags=["attendance"])
 
+def parse_datetime(dt_string):
+    """Parse datetime string from Supabase, handling microseconds."""
+    if not dt_string:
+        return None
+    if isinstance(dt_string, datetime):
+        return dt_string
+    try:
+        return datetime.fromisoformat(dt_string.replace('Z', '+00:00'))
+    except:
+        try:
+            return datetime.fromisoformat(dt_string.split('.')[0])
+        except:
+            return None
+
 # Request body schema
 class AttendanceRequest(BaseModel):
     user_id: int
     confidence: float
-    image_path: str = None
+    image_path: Optional[str] = None
 
 @router.post("/attendance")
 async def log_attendance(
@@ -88,7 +102,7 @@ async def get_attendance(
                     id=log['id'],
                     user_id=log['user_id'],
                     user_name=user_name,
-                    detected_time=datetime.fromisoformat(log['detected_time']),
+                    detected_time=parse_datetime(log['detected_time']),
                     confidence=log['confidence']
                 )
             )

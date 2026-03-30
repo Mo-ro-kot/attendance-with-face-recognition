@@ -4,7 +4,7 @@ from config import SIMILARITY_THRESHOLD
 
 # Global embedding cache - loaded once at startup
 embedding_cache = None
-user_id_map = {}  # Map user_id to user_name
+student_id_map = {}  # Map student_id to student_name
 
 def init_embedding_cache(db):
     """
@@ -12,24 +12,24 @@ def init_embedding_cache(db):
     Call this ONCE on app startup.
     Provides 100x speedup vs database queries.
     """
-    global embedding_cache, user_id_map
+    global embedding_cache, student_id_map
     
     try:
         print("[INFO] Loading embeddings into memory cache...")
         
-        # Fetch all embeddings
-        response = db.table("face_embeddings").select("id, user_id, embedding").execute()
+        # Fetch all embeddings with student info
+        response = db.table("face_embeddings").select("id, student_id, embedding").execute()
         
         if not response.data:
             embedding_cache = {}
             print("[WARNING] No embeddings found in database")
             return
         
-        # Build cache: user_id -> list of normalized embedding vectors
+        # Build cache: student_id -> list of normalized embedding vectors
         cache = {}
         
         for row in response.data:
-            user_id = row['user_id']
+            student_id = row['student_id']
             embedding_data = row['embedding']
             
             # Parse embedding
@@ -41,18 +41,18 @@ def init_embedding_cache(db):
             # Normalize for cosine similarity
             embedding = embedding / np.linalg.norm(embedding)
             
-            if user_id not in cache:
-                cache[user_id] = []
+            if student_id not in cache:
+                cache[student_id] = []
             
-            cache[user_id].append(embedding)
+            cache[student_id].append(embedding)
         
-        # Also fetch user names for quick lookup
-        users_response = db.table("users").select("id, name").execute()
-        for user in users_response.data:
-            user_id_map[user['id']] = user['name']
+        # Also fetch student names for quick lookup
+        students_response = db.table("students").select("id, student_name").execute()
+        for student in students_response.data:
+            student_id_map[student['id']] = student['student_name']
         
         embedding_cache = cache
-        print(f"[INFO] ✅ Cached {len(cache)} users with embeddings (fast path enabled)")
+        print(f"[INFO] ✅ Cached {len(cache)} students with embeddings (fast path enabled)")
         
     except Exception as e:
         print(f"[ERROR] Failed to initialize embedding cache: {e}")
@@ -60,11 +60,11 @@ def init_embedding_cache(db):
 
 def find_top_matches_cached(embedding, top_k=5):
     """
-    Find top K matching users using IN-MEMORY embeddings (100x faster).
+    Find top K matching students using IN-MEMORY embeddings (100x faster).
     
     Uses cached embeddings loaded at startup instead of database queries.
     """
-    global embedding_cache, user_id_map
+    global embedding_cache, student_id_map
     
     if embedding_cache is None or len(embedding_cache) == 0:
         return []
@@ -81,16 +81,16 @@ def find_top_matches_cached(embedding, top_k=5):
     matches = []
     
     # Compare with all cached embeddings (fast matrix operations)
-    for user_id, embedding_list in embedding_cache.items():
-        # Find best match for this user
+    for student_id, embedding_list in embedding_cache.items():
+        # Find best match for this student
         similarities = [float(np.dot(embedding, emb)) for emb in embedding_list]
         best_similarity = max(similarities)
         
         if best_similarity >= SIMILARITY_THRESHOLD:
-            user_name = user_id_map.get(user_id, f"User {user_id}")
+            student_name = student_id_map.get(student_id, f"Student {student_id}")
             matches.append({
-                'user_id': user_id,
-                'user_name': user_name,
+                'student_id': student_id,
+                'student_name': student_name,
                 'confidence': best_similarity
             })
     

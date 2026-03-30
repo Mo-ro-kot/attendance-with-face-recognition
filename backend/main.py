@@ -6,7 +6,7 @@ from contextlib import asynccontextmanager
 import os
 
 # Import routes
-from routes import enrollment, recognition, attendance, users
+from routes import recognition, classes, schedules, students, reports
 from database import get_db
 from face_recognition.matcher import init_embedding_cache
 
@@ -46,10 +46,11 @@ app.add_middleware(
 )
 
 # Include routes
-app.include_router(enrollment.router)
 app.include_router(recognition.router)
-app.include_router(attendance.router)
-app.include_router(users.router)
+app.include_router(classes.router)
+app.include_router(schedules.router)
+app.include_router(students.router)
+app.include_router(reports.router)
 
 # Root endpoint - API health check
 @app.get("/api/health")

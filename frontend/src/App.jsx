@@ -1,41 +1,46 @@
 import { BrowserRouter as Router, Routes, Route, Link } from 'react-router-dom';
-import EnrollmentPage from './pages/EnrollmentPage';
-import RecognitionPage from './pages/RecognitionPage';
-import AttendanceDashboard from './pages/AttendanceDashboard';
-import UserManagement from './pages/UserManagement';
+import AttendanceCheckPage from './pages/AttendanceCheckPage';
+import ClassesPage from './pages/ClassesPage';
+import SchedulePage from './pages/SchedulePage';
+import StudentsPage from './pages/StudentsPage';
+import ReportPage from './pages/ReportPage';
 import './App.css';
 
 function App() {
   return (
     <Router>
-      <div className="flex flex-col min-h-screen bg-gray-100">
-        <nav className="sticky top-0 z-100 bg-gradient-to-r from-primary to-slate-700 text-white shadow-lg p-4">
-          <div className="max-w-6xl mx-auto px-5 flex justify-between items-center">
-            <Link to="/" className="flex items-center gap-2 text-xl font-bold hover:opacity-90 transition">
-              <span className="text-2xl">🔍</span>
-              Face Recognition System
-            </Link>
-            <ul className="flex list-none gap-8">
-              <li><Link to="/" className="text-white font-semibold px-3 py-2 rounded-lg hover:bg-white hover:bg-opacity-10 transition">🏠 Home</Link></li>
-              <li><Link to="/enrollment" className="text-white font-semibold px-3 py-2 rounded-lg hover:bg-white hover:bg-opacity-10 transition">👤 Enrollment</Link></li>
-              <li><Link to="/recognition" className="text-white font-semibold px-3 py-2 rounded-lg hover:bg-white hover:bg-opacity-10 transition">🔍 Recognition</Link></li>
-              <li><Link to="/attendance" className="text-white font-semibold px-3 py-2 rounded-lg hover:bg-white hover:bg-opacity-10 transition">📊 Attendance</Link></li>
-              <li><Link to="/users" className="text-white font-semibold px-3 py-2 rounded-lg hover:bg-white hover:bg-opacity-10 transition">👥 Users</Link></li>
-            </ul>
+      <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', backgroundColor: '#f4f9ff' }}>
+        <header className="topbar">
+          <div className="container topbar-inner">
+            <div>
+              <h1 className="brand">Class Attendance Manager</h1>
+              <p className="sub">Manage classes, students, and attendance with face recognition</p>
+            </div>
+            <nav className="menu">
+              <Link to="/">🏠 Home</Link>
+              <Link to="/attendance">📋 Check Attendance</Link>
+              <Link to="/classes">📚 Classes</Link>
+              <Link to="/schedules">⏰ Schedules</Link>
+              <Link to="/students">👥 Students</Link>
+              <Link to="/reports">📋 Reports</Link>
+            </nav>
           </div>
-        </nav>
+        </header>
 
-        <main className="flex-1 max-w-6xl w-full mx-auto px-5 py-8">
-          <Routes>
-            <Route path="/" element={<HomePage />} />
-            <Route path="/enrollment" element={<EnrollmentPage />} />
-            <Route path="/recognition" element={<RecognitionPage />} />
-            <Route path="/attendance" element={<AttendanceDashboard />} />
-            <Route path="/users" element={<UserManagement />} />
-          </Routes>
+        <main style={{ flex: 1 }}>
+          <div className="container page">
+            <Routes>
+              <Route path="/" element={<HomePage />} />
+              <Route path="/attendance" element={<AttendanceCheckPage />} />
+              <Route path="/classes" element={<ClassesPage />} />
+              <Route path="/schedules" element={<SchedulePage />} />
+              <Route path="/students" element={<StudentsPage />} />
+              <Route path="/reports" element={<ReportPage />} />
+            </Routes>
+          </div>
         </main>
 
-        <footer className="bg-primary text-white text-center py-8 mt-12 border-t-2 border-gray-400">
+        <footer style={{ textAlign: 'center', padding: '2rem 0', borderTop: '1px solid #d6e7ef', marginTop: '2rem', color: '#4f6978' }}>
           <p>Face Recognition System © 2024 | Real-time Face Recognition with ArcFace</p>
         </footer>
       </div>
@@ -45,53 +50,56 @@ function App() {
 
 function HomePage() {
   return (
-    <div className="page">
-      <div className="text-center">
-        <h1 className="page-title text-4xl md:text-5xl font-bold text-primary mb-4">🔍 Face Recognition System</h1>
-        <p className="page-subtitle text-xl text-gray-600 mb-12">Advanced real-time face detection and identification</p>
+    <div>
+      <section className="panel" style={{ textAlign: 'center' }}>
+        <h2>� Class Attendance Manager</h2>
+        <p style={{ fontSize: '1.1rem', color: '#507083' }}>Manage classes, students, schedules, and attendance records</p>
+      </section>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
-          <div className="card text-center hover:-translate-y-1">
-            <div className="text-5xl mb-4">👤</div>
-            <h3 className="text-xl font-bold text-primary mb-3">User Enrollment</h3>
-            <p className="text-gray-600 mb-4">Register new users with their facial data for the system</p>
-            <Link to="/enrollment" className="btn btn-primary">Start Enrollment →</Link>
-          </div>
-
-          <div className="card text-center hover:-translate-y-1">
-            <div className="text-5xl mb-4">🔍</div>
-            <h3 className="text-xl font-bold text-primary mb-3">Real-time Recognition</h3>
-            <p className="text-gray-600 mb-4">Identify faces from camera feed or uploaded images</p>
-            <Link to="/recognition" className="btn btn-primary">Start Recognition →</Link>
-          </div>
-
-          <div className="card text-center hover:-translate-y-1">
-            <div className="text-5xl mb-4">📊</div>
-            <h3 className="text-xl font-bold text-primary mb-3">Attendance Dashboard</h3>
-            <p className="text-gray-600 mb-4">Track and manage attendance logs with detailed analytics</p>
-            <Link to="/attendance" className="btn btn-primary">View Attendance →</Link>
-          </div>
-
-          <div className="card text-center hover:-translate-y-1">
-            <div className="text-5xl mb-4">👥</div>
-            <h3 className="text-xl font-bold text-primary mb-3">User Management</h3>
-            <p className="text-gray-600 mb-4">Manage enrolled users and their profiles</p>
-            <Link to="/users" className="btn btn-primary">Manage Users →</Link>
+      <section style={{ marginBottom: '2rem' }}>
+        <h3 style={{ textAlign: 'center', marginBottom: '1.5rem', color: '#1976a2' }}>Daily Use</h3>
+        <div className="stats-grid" style={{ marginBottom: '2rem' }}>
+          <div className="stat" style={{ textAlign: 'center', background: '#e8f5e9', borderLeft: '4px solid #4caf50' }}>
+            <div style={{ fontSize: '2.5rem', marginBottom: '0.5rem' }}>📊</div>
+            <h3>Check Attendance</h3>
+            <p style={{ color: '#507083', marginBottom: '0.8rem' }}>Mark student attendance using face recognition</p>
+            <Link to="/attendance" className="btn-link" style={{ fontSize: '0.85rem' }}>Check Attendance →</Link>
           </div>
         </div>
+      </section>
 
-        <div className="card text-center">
-          <h3 className="text-2xl font-bold text-primary mb-4">Technology Stack</h3>
-          <div className="flex flex-wrap gap-3 justify-center">
-            <span className="badge badge-blue">ArcFace</span>
-            <span className="badge badge-blue">InsightFace</span>
-            <span className="badge badge-blue">FastAPI</span>
-            <span className="badge badge-blue">React</span>
-            <span className="badge badge-blue">PostgreSQL</span>
-            <span className="badge badge-blue">pgvector</span>
+      <section style={{ marginBottom: '2rem' }}>
+        <h3 style={{ textAlign: 'center', marginBottom: '1.5rem', color: '#1976a2' }}>Class Management</h3>
+        <div className="stats-grid" style={{ marginBottom: '2rem' }}>
+          <div className="stat" style={{ textAlign: 'center' }}>
+            <div style={{ fontSize: '2.5rem', marginBottom: '0.5rem' }}>📚</div>
+            <h3>Classes</h3>
+            <p style={{ color: '#507083', marginBottom: '0.8rem' }}>Create and manage class groups</p>
+            <Link to="/classes" className="btn-link" style={{ fontSize: '0.85rem' }}>Manage Classes →</Link>
+          </div>
+
+          <div className="stat" style={{ textAlign: 'center' }}>
+            <div style={{ fontSize: '2.5rem', marginBottom: '0.5rem' }}>👥</div>
+            <h3>Students</h3>
+            <p style={{ color: '#507083', marginBottom: '0.8rem' }}>Register students and upload face images</p>
+            <Link to="/students" className="btn-link" style={{ fontSize: '0.85rem' }}>Register Students →</Link>
+          </div>
+
+          <div className="stat" style={{ textAlign: 'center' }}>
+            <div style={{ fontSize: '2.5rem', marginBottom: '0.5rem' }}>⏰</div>
+            <h3>Schedules</h3>
+            <p style={{ color: '#507083', marginBottom: '0.8rem' }}>Set attendance times and grace periods</p>
+            <Link to="/schedules" className="btn-link" style={{ fontSize: '0.85rem' }}>Set Schedules →</Link>
+          </div>
+
+          <div className="stat" style={{ textAlign: 'center' }}>
+            <div style={{ fontSize: '2.5rem', marginBottom: '0.5rem' }}>📋</div>
+            <h3>Reports</h3>
+            <p style={{ color: '#507083', marginBottom: '0.8rem' }}>View and export attendance records</p>
+            <Link to="/reports" className="btn-link" style={{ fontSize: '0.85rem' }}>View Reports →</Link>
           </div>
         </div>
-      </div>
+      </section>
     </div>
   );
 }
